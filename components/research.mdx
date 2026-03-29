@@ -1,0 +1,131 @@
+---
+title: "Research"
+description: Research project cards with media backgrounds and gradient overlays.
+---
+
+The `Research` component renders two side-by-side research project cards. Each card uses an absolute-positioned media element (image or video) as a background, overlaid with a gradient and text describing the project.
+
+## ResearchCard props
+
+```typescript
+const ResearchCard = ({
+  title,
+  heading,
+  description,
+  children,
+}: {
+  title: string;
+  heading: string;
+  description: string;
+  children: ReactNode;
+}) => ( ... );
+```
+
+<ParamField path="title" type="string" required>
+  Short project label displayed in the top-left corner of the card (e.g. `"NASA RAM"`).
+</ParamField>
+
+<ParamField path="heading" type="string" required>
+  Full project title displayed in bold at the bottom-left of the card.
+</ParamField>
+
+<ParamField path="description" type="string" required>
+  One or two sentence project summary shown below the heading.
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  The media element (an `<img>` or `<video>`) rendered as the card background. Must be absolutely positioned with `className="absolute inset-0 opacity-50 w-full h-full object-cover"`.
+</ParamField>
+
+## Card design
+
+Each card is a relatively-positioned container. The layout layers from bottom to top:
+
+1. **Media background** (`children`) — absolutely positioned, fills the card, 50% opacity
+2. **Gradient overlay** — `bg-gradient-to-t from-black/70 to-transparent`, z-index 10
+3. **Title** — top-left, z-index 20, `text-[#fcecc9]` with a `text-shadow`
+4. **Heading + description** — bottom-left, z-index 20, `text-[#fcecc9]` with text shadows
+
+```tsx
+<div className="relative overflow-hidden aspect-[3/4] sm:aspect-auto sm:h-64 md:h-72 lg:h-96 w-full md:flex-1 bg-[#2D2D2D]">
+  {children}
+  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent z-10" />
+  <div className="absolute p-6 left-0 top-0 z-20 w-full">
+    <h2 className="text-4xl text-[#fcecc9] ...">{title}</h2>
+  </div>
+  <div className="absolute bottom-0 left-0 p-6 z-20 w-full">
+    <h1 className="text-xl text-[#fcecc9] font-bold ...">{heading}</h1>
+    <p className="text-[#fcecc9] text-base mt-2 ...">{description}</p>
+  </div>
+</div>
+```
+
+The card is `aspect-[3/4]` (portrait) on mobile, switches to `sm:h-64 md:h-72 lg:h-96` (fixed height, full width) on larger screens.
+
+## Research projects
+
+<CardGroup cols={2}>
+  <Card title="NASA RAM" icon="plane">
+    **Heading:** Advancing Regional Air Mobility in Appalachia
+
+    **Description:** A regional-scale modeling framework to evaluate how hybrid-electric STOL aircraft can close rural mobility gaps through Regional Air Mobility.
+
+    **Background:** `<img>` from NASA SACD site
+  </Card>
+  <Card title="Loopy Audio" icon="waveform">
+    **Heading:** Automation Of Generation Of Spatial Audio
+
+    **Description:** A new framework that automates music spatialization using contextual and structural cues embedded within a song's envelopes.
+
+    **Background:** `<video>` (WebM, `loop muted playsInline`) from ImageKit
+  </Card>
+</CardGroup>
+
+### Image background (NASA RAM)
+
+```tsx
+<ResearchCard
+  title="NASA RAM"
+  heading="Advancing Regional Air Mobility in Appalachia"
+  description="A regional-scale modeling framework to evaluate how hybrid-electric STOL aircraft can close rural mobility gaps through Regional Air Mobility."
+>
+  <img
+    src="https://sacd.larc.nasa.gov/wp-content/uploads/sites/167/2021/04/RAM-hero-1024x421.png"
+    alt="NASA RAM"
+    className="absolute inset-0 opacity-50 w-full h-full object-cover"
+    loading="lazy"
+  />
+</ResearchCard>
+```
+
+### Video background (Loopy Audio)
+
+```tsx
+<ResearchCard
+  title="Loopy Audio"
+  heading="Automation Of Generation Of Spatial Audio"
+  description="A new framework that automates music spatialization using contextual and structural cues embedded within a song's envelopes."
+>
+  <video
+    src="https://ik.imagekit.io/sjuopypj1/out.webm"
+    loop
+    muted
+    playsInline
+    className="absolute inset-0 opacity-50 w-full h-full object-cover"
+  />
+</ResearchCard>
+```
+
+<Note>
+  The video element omits `autoPlay` — it begins playing via browser default behavior for `muted` inline videos. The `playsInline` attribute is required to prevent fullscreen playback on iOS.
+</Note>
+
+## Layout
+
+The `Research` wrapper uses `flex-col` on mobile and `flex-row` on `md` and above:
+
+```tsx
+<div className="flex flex-col md:flex-row w-full gap-2 ...">
+```
+
+Each card is `md:flex-1`, so both research cards share equal width on desktop.

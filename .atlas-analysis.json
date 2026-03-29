@@ -1,0 +1,51 @@
+{
+  "projectType": "frontend",
+  "projectName": "Aman's Place",
+  "projectDescription": "A personal portfolio website showcasing Aman's work experience, projects, research, awards, photography, and art.",
+  "theme": "almond",
+  "primaryColor": "#7eb4db",
+  "lightColor": "#f4e8cc",
+  "darkColor": "#bcd4d4",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Overview",
+        "pages": ["introduction", "site-structure"]
+      },
+      {
+        "group": "Pages",
+        "pages": ["pages/home", "pages/photos", "pages/art"]
+      },
+      {
+        "group": "Components",
+        "pages": ["components/navbar", "components/work-cards", "components/experience", "components/research", "components/awards", "components/masonry", "components/ui"]
+      },
+      {
+        "group": "Development",
+        "pages": ["development/setup", "development/tech-stack", "development/deployment"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Three-section personal site: Home (portfolio), Photos (masonry gallery), Art (creative work)",
+    "Animated navigation with TextMorph and per-page background color transitions",
+    "Expandable WorkCard components with Framer Motion animations for project showcases",
+    "Responsive masonry photo gallery with shimmer loading and ResizeObserver",
+    "Rive-powered animated cat in the footer with live view counter",
+    "Research section featuring NASA RAM and Loopy Audio spatial audio work",
+    "GSAP and Framer Motion powered micro-interactions throughout the site",
+    "Custom UI components: ComicText, GradualBlur, LinkPreview with hover cards"
+  ],
+  "publicApiSurface": [
+    "Route: / — HomePage (portfolio overview)",
+    "Route: /photos — PhotoPage (masonry photo gallery)",
+    "Route: /art — ArtPage (art showcase with shelf display)",
+    "Component: Navbar (pages export, TextMorph integration)",
+    "Component: WorkCard (expandable project card with Framer Motion)",
+    "Component: Masonry (responsive masonry grid layout)",
+    "Component: Experience (job cards grid)",
+    "Component: Research (research project cards)",
+    "Component: Dubs (awards grid)",
+    "Component: Footer (Rive animation + view counter)"
+  ]
+}

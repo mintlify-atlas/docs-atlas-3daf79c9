@@ -1,0 +1,165 @@
+---
+title: "WorkCard"
+description: Expandable project cards with Framer Motion layout animations.
+---
+
+`WorkCard` is an expandable project card component. In its collapsed state it shows a title and icon image. Clicking it expands into a full-screen overlay with the project's full details. Framer Motion `layout` and `layoutId` props drive smooth shared-element transitions between the two states.
+
+## Props
+
+```typescript
+type WorkCardProps = {
+  title: string;
+  subtitle: string;
+  content: string;
+  link: string;
+  pictures: string[];
+  color: string;
+  titleFontClass?: string;
+  titleFontSize?: number;
+};
+```
+
+<ParamField path="title" type="string" required>
+  Project name displayed as the card heading.
+</ParamField>
+
+<ParamField path="subtitle" type="string" required>
+  Short tagline shown below the title in the expanded view.
+</ParamField>
+
+<ParamField path="content" type="string" required>
+  Full project description rendered in the expanded overlay.
+</ParamField>
+
+<ParamField path="link" type="string" required>
+  URL for the "View Project" button in the expanded view.
+</ParamField>
+
+<ParamField path="pictures" type="string[]" required>
+  Array of image URLs. `pictures[0]` is the icon shown in both states. `pictures[1]`, if provided, is a screenshot shown at the bottom of the expanded view.
+</ParamField>
+
+<ParamField path="color" type="string" required>
+  Hex color used as the background for both the collapsed card and the expanded overlay.
+</ParamField>
+
+<ParamField path="titleFontClass" type="string" default='""'>
+  Tailwind/custom font class applied to the title in both states.
+</ParamField>
+
+<ParamField path="titleFontSize" type="number" default="48">
+  Font size in pixels for the title in the collapsed card.
+</ParamField>
+
+## Collapsed state
+
+The collapsed card uses `aspect-2/3` on mobile and fixed heights on larger breakpoints (`sm:h-64 md:h-72 lg:h-96`). The title is pinned to the top-left and the icon image sits at the bottom-left. Clicking anywhere on the card opens the expanded overlay.
+
+A `whileHover` spring animation subtly scales the card down on hover:
+
+```tsx
+<motion.div
+  layout
+  whileHover={{ scale: 0.97 }}
+  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+  className="aspect-2/3 sm:aspect-auto sm:h-64 md:h-72 lg:h-96 w-full p-6 flex flex-col justify-between cursor-pointer"
+  style={{ backgroundColor: color }}
+  onClick={() => setOpen(true)}
+>
+  <motion.h2 layoutId={`title-${title}`} ...>{title}</motion.h2>
+  <motion.img layoutId={`icon-${title}`} src={pictures[0]} ... />
+</motion.div>
+```
+
+## Expanded state
+
+The expanded view is a `fixed inset-0 z-50` overlay that fills the entire viewport with the card's `color` as background. It contains a scrollable inner area capped at `max-w-4xl`.
+
+The overlay renders:
+1. An **Escape** button (`esc`) fixed to the top-right corner
+2. The icon image (`pictures[0]`)
+3. The project title (bold, large)
+4. The subtitle (muted, smaller)
+5. The description paragraph
+6. A "View Project" anchor link
+7. An optional second screenshot (`pictures[1]`) displayed below the description
+
+```tsx
+<motion.div layout className="fixed inset-0 z-50 p-8" style={{ backgroundColor: color }}>
+  <div className="h-full overflow-y-auto">
+    <div className="max-w-4xl mx-auto pt-12 pb-12">
+      <motion.img layoutId={`icon-${title}`} src={pictures[0]} ... />
+      <motion.h2 layoutId={`title-${title}`} ...>{title}</motion.h2>
+      <h2 ...>{subtitle}</h2>
+      <p ...>{content}</p>
+      <a href={link} target="_blank" rel="noopener noreferrer" ...>View Project</a>
+      {pictures[1] && <img src={pictures[1]} ... />}
+    </div>
+  </div>
+</motion.div>
+```
+
+## Shared element transitions
+
+Both the title and icon image carry `layoutId` props that match between the collapsed and expanded states. Framer Motion uses these to animate the elements smoothly from their collapsed positions into the expanded layout:
+
+| Element | `layoutId`           |
+| ------- | -------------------- |
+| Title   | `` `title-${title}` `` |
+| Icon    | `` `icon-${title}` ``  |
+
+The outer wrapper also uses the `layout` prop with a `0.3s easeOut` transition, which coordinates the overall card shape change.
+
+## Escape key handler
+
+When the card is open, a `keydown` listener is attached to `document`. Pressing `Escape` closes the expanded overlay. The listener is cleaned up when the card closes:
+
+```tsx
+useEffect(() => {
+  if (!isOpen) return;
+  const handleEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') setOpen(false);
+  };
+  document.addEventListener('keydown', handleEscape);
+  return () => document.removeEventListener('keydown', handleEscape);
+}, [isOpen]);
+```
+
+## Projects
+
+The three projects defined in `CardContainer.tsx`:
+
+<CardGroup cols={3}>
+  <Card title="Piggy Bank" icon="piggy-bank" href="https://devpost.com/software/tbd-9clz1k">
+    **Subtitle:** Real-Time Spending Coach
+
+    **Color:** `#FF8CBA`
+
+    **Font:** `luckiest-guy-regular` at `48px`
+  </Card>
+  <Card title="Atlas" icon="map" href="https://devpost.com/software/atlas-4kd1lf">
+    **Subtitle:** 2nd Place @ Marriott Codefest 2025
+
+    **Color:** `#f7c548`
+
+    **Font:** `belanosima-regular` at `44px`
+  </Card>
+  <Card title="AmbisonicsPy" icon="music" href="https://docs.amans.place/ambisonicpy/introduction">
+    **Subtitle:** Python Spatial Audio Framework
+
+    **Color:** `#7eb2dd`
+
+    **Font:** `jetbrains-mono-regular` at `30px`
+  </Card>
+</CardGroup>
+
+`CardContainer` renders all three in a responsive CSS grid: 1 column on mobile, 2 on `sm`, and 3 on `lg`:
+
+```tsx
+<div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+  {projectCards.map((card) => (
+    <WorkCard key={card.title} {...card} />
+  ))}
+</div>
+```

@@ -1,0 +1,72 @@
+---
+title: "Deployment"
+description: "How the site is deployed and served in production."
+---
+
+## Hosting
+
+Aman's Place is deployed to **Vercel** and served at [https://amans.place](https://amans.place).
+
+Vercel detects the project as a Vite app and automatically runs the build command on every push to the main branch. No manual deployment steps are required.
+
+## Build
+
+The build command is defined in `package.json`:
+
+```bash
+tsc -b && vite build
+```
+
+1. `tsc -b` — TypeScript type-checks all source files. The build fails if there are type errors.
+2. `vite build` — Bundles the app into the `dist/` directory, ready to be served as static files.
+
+Vercel serves everything from `dist/`.
+
+## SPA routing
+
+Because Aman's Place uses React Router for client-side navigation, Vercel must serve `index.html` for every URL — otherwise a direct visit to `/photos` or `/art` would return a 404.
+
+This is handled by a single rewrite rule in `vercel.json`:
+
+```json vercel.json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/" }
+  ]
+}
+```
+
+This tells Vercel to route all incoming requests to `/` (i.e., `index.html`), letting React Router take over from there.
+
+<Info>
+  This is a standard SPA deployment pattern. The rewrite does not affect the URL in the browser — React Router reads the URL and renders the correct page component.
+</Info>
+
+## External assets
+
+Static assets are not bundled into `dist/`. They are served from external CDNs:
+
+### ImageKit
+
+Images and videos are hosted on **ImageKit** at `ik.imagekit.io`. This offloads large media files from the Vite bundle and provides automatic image optimization and CDN delivery.
+
+### Rive
+
+The animated cat in the footer is a Rive animation. The `.riv` file is bundled locally in `src/assets/` and rendered at runtime using `@rive-app/react-canvas`.
+
+## View counter
+
+The animated view counter uses the public counting service at **`abacus.jasoncameron.dev`**. It increments and reads a named counter via a simple HTTP API — no backend code is required in the repo.
+
+<Note>
+  The view counter service is external and not under the project's control. If the service is unavailable, the counter will not display.
+</Note>
+
+## Domain
+
+The canonical domain is `https://amans.place`. The Open Graph metadata in `index.html` points to this domain:
+
+```html index.html
+<meta property="og:url" content="https://amans.place">
+<link rel="canonical" href="https://amans.place">
+```

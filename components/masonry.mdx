@@ -1,0 +1,198 @@
+---
+title: "Masonry"
+description: The responsive masonry photo grid component used on the Photos page.
+---
+
+The `Masonry` component renders a responsive, absolutely-positioned photo grid. Items are placed in the shortest column at any given time, producing a classic masonry layout without equal-height rows. Images show a shimmer skeleton while loading and fade in once they are ready.
+
+## TypeScript interfaces
+
+```typescript
+interface Item {
+  id: string;
+  img: string;
+  height: number;
+}
+
+interface MasonryProps {
+  items: Item[];
+}
+```
+
+<ParamField path="items" type="Item[]" required>
+  Array of items to display in the grid.
+</ParamField>
+
+### Item fields
+
+<ParamField path="id" type="string" required>
+  Unique identifier used as the React `key`.
+</ParamField>
+
+<ParamField path="img" type="string" required>
+  URL of the photo to display.
+</ParamField>
+
+<ParamField path="height" type="number" required>
+  The item's intrinsic height relative to a **600px base width**. Used to calculate the rendered pixel height proportionally to the actual column width.
+</ParamField>
+
+## Column count — `useColumns`
+
+The `useColumns` hook returns a column count based on the current viewport width. It initializes with the correct value and updates on `resize`:
+
+| Viewport width | Columns |
+| -------------- | ------- |
+| `< 640px`      | 1       |
+| `≥ 640px`      | 2       |
+| `≥ 1024px`     | 3       |
+
+```typescript
+const useColumns = () => {
+  const [cols, setCols] = useState(() => {
+    if (typeof window === 'undefined') return 2;
+    if (window.innerWidth >= 1024) return 3;
+    if (window.innerWidth >= 640) return 2;
+    return 1;
+  });
+
+  useEffect(() => {
+    const onResize = () => {
+      const w = window.innerWidth;
+      setCols(w >= 1024 ? 3 : w >= 640 ? 2 : 1);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return cols;
+};
+```
+
+## Container width measurement
+
+A `ResizeObserver` watches the container `<div>` and writes its `contentRect.width` to state. The layout algorithm runs inside a `useMemo` that depends on `containerWidth`, so it recalculates whenever the container is resized:
+
+```tsx
+useEffect(() => {
+  if (!containerRef.current) return;
+  const ro = new ResizeObserver(([entry]) => {
+    setContainerWidth(entry.contentRect.width);
+  });
+  ro.observe(containerRef.current);
+  return () => ro.disconnect();
+}, []);
+```
+
+## Layout algorithm
+
+The layout runs in `useMemo` over `items`, `columns`, and `containerWidth`. It returns a flat array of positioned items, each with absolute `x`, `y`, `w`, and `h` values.
+
+**Column width:**
+
+```typescript
+const colWidth = (containerWidth - gap * (columns - 1)) / columns;
+```
+
+where `gap = 4` (pixels).
+
+**Height calculation:** Each item's rendered height is proportional to `colWidth` relative to a 600px base:
+
+```typescript
+const h = (item.height / 600) * colWidth;
+```
+
+**Column selection:** Items are placed in the column with the smallest accumulated height (`colHeights`). After placing an item, its column height is updated by `h + gap`:
+
+```typescript
+const colHeights = new Array(columns).fill(0);
+
+return items.map((item) => {
+  const shortest = colHeights.indexOf(Math.min(...colHeights));
+  const x = shortest * (colWidth + gap);
+  const y = colHeights[shortest];
+  const h = (item.height / 600) * colWidth;
+
+  colHeights[shortest] = y + h + gap;
+
+  return { ...item, x, y, w: colWidth, h };
+});
+```
+
+The container's total height is set to `Math.max(...positioned.map(p => p.y + p.h))` so it exactly fits all items.
+
+## MasonryImage — shimmer skeleton
+
+Each image is rendered by `MasonryImage`, which tracks a `loaded` boolean. Before the image loads, a shimmer placeholder fills the cell. Once the `onLoad` event fires, the placeholder disappears and the image fades in with a `0.4s` opacity transition:
+
+```tsx
+const MasonryImage: React.FC<{ src: string }> = ({ src }) => {
+  const [loaded, setLoaded] = useState(false);
+  const onLoad = useCallback(() => setLoaded(true), []);
+
+  return (
+    <>
+      {!loaded && (
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(90deg, rgba(0,0,0,0.06) 25%, rgba(0,0,0,0.12) 50%, rgba(0,0,0,0.06) 75%)',
+          backgroundSize: '200% 100%',
+          animation: 'masonry-shimmer 1.5s ease-in-out infinite',
+        }} />
+      )}
+      <img
+        src={src}
+        alt=""
+        onLoad={onLoad}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          opacity: loaded ? 1 : 0,
+          transition: 'opacity 0.4s ease',
+        }}
+      />
+    </>
+  );
+};
+```
+
+The shimmer animation is defined inline via a `<style>` tag injected at the top of the component:
+
+```typescript
+const shimmerStyle = `
+@keyframes masonry-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+`;
+```
+
+<Tip>
+  The `alt` attribute on the masonry images is intentionally empty (`alt=""`). These are decorative photo gallery images and don't require descriptive alt text.
+</Tip>
+
+## Item positioning
+
+Each positioned item is rendered as an `absolute` div:
+
+```tsx
+<div
+  key={item.id}
+  style={{
+    position: 'absolute',
+    left: item.x,
+    top: item.y,
+    width: item.w,
+    height: item.h,
+    padding: '2px',
+  }}
+>
+  <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <MasonryImage src={item.img} />
+  </div>
+</div>
+```
+
+The `2px` padding on each cell and the `4px` gap between columns together produce a consistent gutter of approximately 4px between all adjacent images.

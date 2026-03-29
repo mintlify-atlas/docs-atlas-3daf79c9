@@ -1,0 +1,98 @@
+---
+title: "Local setup"
+description: "Clone the repository and run the site locally."
+---
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Node.js** — a recent LTS version (18+)
+- **A package manager** — npm (bundled with Node.js), yarn, or pnpm
+
+## Getting started
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/notcolumbus/amansPlace.git && cd amansPlace
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    <CodeGroup>
+
+    ```bash npm
+    npm install
+    ```
+
+    ```bash yarn
+    yarn install
+    ```
+
+    ```bash pnpm
+    pnpm install
+    ```
+
+    </CodeGroup>
+  </Step>
+
+  <Step title="Start the development server">
+    ```bash
+    npm run dev
+    ```
+
+    Vite starts a local dev server, typically at [http://localhost:5173](http://localhost:5173). The page hot-reloads as you edit files.
+  </Step>
+
+  <Step title="Build for production">
+    ```bash
+    npm run build
+    ```
+
+    This runs `tsc -b` (TypeScript type-check) followed by `vite build`. Output is written to the `dist/` directory.
+  </Step>
+
+  <Step title="Preview the production build">
+    ```bash
+    npm run preview
+    ```
+
+    Vite serves the contents of `dist/` locally so you can verify the production bundle before deploying.
+  </Step>
+</Steps>
+
+## Available scripts
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `dev` | `vite` | Start the Vite development server with HMR |
+| `build` | `tsc -b && vite build` | Type-check and bundle for production |
+| `lint` | `eslint .` | Run ESLint across all source files |
+| `preview` | `vite preview` | Serve the production build locally |
+
+## Environment variables
+
+<Note>
+  A `.env` file may be required for certain features (such as the view counter). Never commit secrets to version control. Copy any example env file and fill in the values for your environment.
+</Note>
+
+## Path alias
+
+The codebase uses the `@/` alias to refer to the `src/` directory. This is configured in both `vite.config.ts` and `tsconfig.app.json`:
+
+```ts vite.config.ts
+resolve: {
+  alias: {
+    "@": path.resolve(__dirname, "./src"),
+  },
+},
+```
+
+```json tsconfig.app.json
+"paths": {
+  "@/*": ["./src/*"]
+}
+```
+
+So an import like `import { cn } from "@/lib/utils"` resolves to `src/lib/utils.ts`.

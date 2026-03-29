@@ -1,0 +1,39 @@
+---
+title: "Photos page"
+description: "The responsive masonry photo gallery at `/photos`."
+---
+
+The photos page lives at `/photos` and renders a single `Masonry` component filled with 12 photos hosted on the ImageKit CDN (`ik.imagekit.io/sjuopypj1`). The page background color is `#fcecc9`.
+
+## Layout
+
+The masonry grid uses an absolute-positioned layout engine rather than CSS columns. Column count responds to the viewport width:
+
+| Breakpoint | Columns |
+|------------|---------|
+| Mobile (< 640px) | 1 |
+| Tablet (≥ 640px) | 2 |
+| Desktop (≥ 1024px) | 3 |
+
+A `ResizeObserver` watches the container and recalculates positions whenever the container width changes. Items are placed into the shortest column at each step, producing a balanced vertical fill with a 4px gap between all cells.
+
+## Image loading
+
+Each image uses a shimmer placeholder while it loads:
+
+- Before load: a `linear-gradient` overlay animates horizontally at 1.5s intervals (`masonry-shimmer` keyframe).
+- After load: the placeholder fades out and the image fades in over 0.4s (`opacity` transition).
+
+Images render with `objectFit: cover` and a soft `box-shadow` (`0 8px 30px -10px rgba(0,0,0,0.2)`).
+
+## Photos
+
+The gallery contains **12 photos** served from the ImageKit CDN. Each photo entry carries an `id`, an `img` URL, and a `height` value (in source pixels) used to proportionally scale the image within its column width.
+
+<Tip>
+  The rendered height of each photo is computed as `(sourceHeight / 600) * columnWidth`, so taller source images take up proportionally more vertical space in the grid.
+</Tip>
+
+## Component reference
+
+For full props and implementation details, see [Masonry](/components/masonry).

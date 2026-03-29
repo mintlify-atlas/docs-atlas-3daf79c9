@@ -1,0 +1,136 @@
+---
+title: "Site structure"
+description: Overview of how the three pages are organized, the routing model, and the layout system.
+---
+
+Aman's Place is a single-page application built with React and React Router. It has three routes, a shared responsive layout, and a Navbar that adapts its appearance based on the active route.
+
+## Routes
+
+All routes are defined in `src/App.tsx` using React Router's `<Routes>` and `<Route>` components. Each route maps to a dedicated page component.
+
+```tsx src/App.tsx
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import Navbar, { pages } from './components/Navbar';
+import HomePage from './components/pages/HomePage';
+import PhotoPage from './components/pages/PhotoPage';
+import ArtPage from './components/pages/ArtPage';
+
+function App() {
+  const location = useLocation();
+  const currentPage = pages.find(p => p.path === location.pathname) || pages[0];
+
+  useEffect(() => {
+    document.body.style.backgroundColor = currentPage.bg;
+  }, [currentPage.bg]);
+
+  return (
+    <div className="min-h-screen p-2 sm:p-4 md:p-6 lg:grid lg:grid-cols-10 lg:gap-6">
+      <aside className="hidden lg:block col-span-3 sticky top-6 self-start">
+        <Navbar />
+      </aside>
+
+      <div className="lg:col-span-7 lg:pt-15">
+        <div className="lg:hidden">
+          <Navbar />
+        </div>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/photos" element={<PhotoPage />} />
+          <Route path="/art" element={<ArtPage />} />
+        </Routes>
+      </div>
+    </div>
+  )
+}
+```
+
+### Page map
+
+Each route has a corresponding entry in the `pages` array exported from `src/components/Navbar.tsx`. The `bg` color is applied to `document.body` on navigation, giving each page a distinct background. The `headingClass` is combined with the `rammetto-one-regular` font class for all headings and nav links.
+
+| Route | Title | Label | Background (`bg`) | `headingClass` |
+|---|---|---|---|---|
+| `/` | Aman's Place | Place | `#a3b065` | `offwhite` |
+| `/photos` | Aman's Photos | Photos | `#fcecc9` | `text-black` |
+| `/art` | Aman's Art | Art | `#e7c8dd` | `text-[#112A46]` |
+
+<CardGroup cols={3}>
+  <Card title="Home" icon="house" href="/pages/home">
+    Personal info, work, research, and awards. Background: olive green (`#a3b065`).
+  </Card>
+  <Card title="Photos" icon="camera" href="/pages/photos">
+    Masonry photo gallery. Background: warm cream (`#fcecc9`).
+  </Card>
+  <Card title="Art" icon="paintbrush" href="/pages/art">
+    Art projects and upcoming zine. Background: dusty rose (`#e7c8dd`).
+  </Card>
+</CardGroup>
+
+## Layout system
+
+The root `<div>` in `App.tsx` provides the full-page layout. On desktop (lg breakpoint and above) it becomes a 10-column CSS grid; on smaller screens it stacks vertically.
+
+<Steps>
+  <Step title="Mobile and tablet (below lg)">
+    The layout is a single column. The Navbar renders inline above the page content as a horizontal strip with a dropdown.
+  </Step>
+  <Step title="Desktop (lg and above)">
+    The layout is a 10-column grid with a 6-column gap. The Navbar sits in a sticky `<aside>` spanning 3 columns (`col-span-3`). The page content occupies the remaining 7 columns (`col-span-7`).
+  </Step>
+</Steps>
+
+```tsx
+<div className="min-h-screen p-2 sm:p-4 md:p-6 lg:grid lg:grid-cols-10 lg:gap-6">
+  <aside className="hidden lg:block col-span-3 sticky top-6 self-start">
+    <Navbar />
+  </aside>
+
+  <div className="lg:col-span-7 lg:pt-15">
+    <div className="lg:hidden">
+      <Navbar />
+    </div>
+    {/* page content */}
+  </div>
+</div>
+```
+
+The `aside` is hidden on mobile (`hidden lg:block`) and the inline mobile Navbar is hidden on desktop (`lg:hidden`), so the Navbar always renders exactly once.
+
+## Navbar behavior
+
+The Navbar reads the current route from `useLocation()` and updates its appearance accordingly. It has two distinct rendering modes.
+
+### Desktop: vertical nav
+
+On large screens, the Navbar renders as a vertical column. It shows a large heading ("Aman's") above the current page label, and nav links for the other pages below.
+
+Hovering the nav region triggers an expand animation:
+
+- The heading changes from `"Aman's [label]"` to `"Aman's ?"`.
+- All three page labels grow in size (from `text-3xl/4xl` to `text-5xl/7xl`).
+- The active page link is at full opacity; inactive links are at 80% opacity and reach full opacity on hover.
+
+On initial page load, each character in the nav links plays a staggered `nav-elastic` CSS animation (`0.04s` delay per character) to bounce into position.
+
+### Mobile: dropdown
+
+On small screens, the heading displays inline as `"Aman's [label]"` with a dotted underline on the label and a caret (`▾`) indicating it is tappable. Tapping opens a full-screen backdrop overlay:
+
+- The overlay blurs the page behind it (`backdrop-blur-xl`).
+- All three page labels are shown centered vertically.
+- The active page is full opacity; others are at 50% and respond to hover.
+- Tapping a label or tapping outside the overlay closes it.
+
+```tsx src/components/Navbar.tsx
+export const pages = [
+  { path: '/', title: "Aman's Place", label: "Place", bg: '#a3b065', headingClass: 'offwhite' },
+  { path: '/photos', title: "Aman's Photos", label: "Photos", bg: '#fcecc9', headingClass: 'text-black' },
+  { path: '/art', title: "Aman's Art", label: "Art", bg: '#e7c8dd', headingClass: 'text-[#112A46]' },
+];
+```
+
+<Note>
+  The `pages` array is exported from `Navbar.tsx` and also imported directly into `App.tsx` to resolve the current page's background color on route change.
+</Note>

@@ -1,0 +1,135 @@
+---
+title: "Experience"
+description: The job cards grid showing internship and team experience.
+---
+
+The `Experience` component renders a responsive grid of `JobCard` entries. On desktop it always shows all five jobs in a 3-column layout. On mobile, three jobs are visible by default with a **Show More / Show Less** toggle to reveal the remaining two.
+
+## JobCard props
+
+Each job is rendered by the `JobCard` component, which accepts the following props:
+
+```typescript
+interface JobCardProps {
+  company: string;
+  position: string;
+  duration: string;
+  logo?: React.ReactNode;
+  logoSrc?: string;
+}
+```
+
+<ParamField path="company" type="string" required>
+  Company or organization name.
+</ParamField>
+
+<ParamField path="position" type="string" required>
+  Job title or role.
+</ParamField>
+
+<ParamField path="duration" type="string" required>
+  Date range for the role (e.g. `"May 2026 - Aug 2026"`).
+</ParamField>
+
+<ParamField path="logo" type="React.ReactNode">
+  An inline React element used as the logo (e.g. an inline SVG component). Takes precedence over `logoSrc` in the render order.
+</ParamField>
+
+<ParamField path="logoSrc" type="string">
+  URL for an `<img>` tag logo. Rendered at `w-16 h-16 object-contain`.
+</ParamField>
+
+<Note>
+  Provide either `logo` or `logoSrc` — not both. The `JobCard` renders whichever is present in the order they are checked.
+</Note>
+
+## Jobs
+
+The five jobs currently rendered by `Experience`:
+
+<CardGroup cols={2}>
+  <Card title="Knot API" icon="link">
+    **Position:** Incoming Developer Intern
+
+    **Duration:** May 2026 – Aug 2026
+
+    **Logo:** Inline SVG (`KnotLogo` component)
+  </Card>
+  <Card title="Idopt Lab" icon="flask">
+    **Position:** Research Intern
+
+    **Duration:** Jan 2026 – May 2026
+
+    **Logo:** Virginia Tech SVG (`vt.svg`)
+  </Card>
+  <Card title="VTHacks" icon="code">
+    **Position:** Tech Lead
+
+    **Duration:** Jan 2026 – Present
+
+    **Logo:** VTHacks logo (external URL)
+  </Card>
+  <Card title="Loopy Audio" icon="music">
+    **Position:** Research Team Lead
+
+    **Duration:** Aug 2025 – Present
+
+    **Logo:** Loopy Audio logo (ImageKit)
+  </Card>
+  <Card title="Lumiq" icon="brain">
+    **Position:** AI Developer Intern
+
+    **Duration:** May 2025 – Aug 2025
+
+    **Logo:** Lumiq logo (ImageKit)
+  </Card>
+</CardGroup>
+
+The first three jobs (Knot API, Idopt Lab, VTHacks) are always rendered. The last two (Loopy Audio, Lumiq) are conditionally rendered based on `shouldShowExpanded`.
+
+## Responsive behavior
+
+The component tracks the viewport width in state and attaches a `resize` listener:
+
+```tsx
+const [screenSize, setScreenSize] = useState(window.innerWidth);
+const isDesktop = screenSize >= 768;
+const shouldShowExpanded = isDesktop || isOpen;
+
+useEffect(() => {
+  const handleResize = () => {
+    const width = window.innerWidth;
+    setScreenSize(width);
+    if (width >= 768) setOpen(false);
+  };
+  window.addEventListener('resize', handleResize);
+  return () => window.removeEventListener('resize', handleResize);
+}, []);
+```
+
+- At **≥768px** (`md`), `isDesktop` is `true` and all 5 jobs are always visible. The toggle button is hidden.
+- Below **768px**, only 3 jobs show by default. The toggle button appears and controls `isOpen`.
+
+Resizing from mobile to desktop automatically resets `isOpen` to `false`, ensuring no stale expanded state carries over.
+
+## Show More toggle
+
+The toggle button is only rendered on mobile (`md:hidden`). It calls `setOpen(prev => !prev)` and its label reflects the current state:
+
+```tsx
+{!isDesktop && (
+  <button onClick={toggleShow} className="text-[#fcecc9]/90 md:hidden mt-1 ...">
+    {isOpen ? 'Show Less' : 'Show More'}
+  </button>
+)}
+```
+
+## Grid layout
+
+The component uses a CSS grid that activates at the `md` breakpoint:
+
+```tsx
+<div className="md:grid md:grid-cols-3 gap-2">
+```
+
+On mobile, cards stack in a single column (default block flow). On `md` and above they form a 3-column grid with a `0.5rem` gap.

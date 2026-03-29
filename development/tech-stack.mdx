@@ -1,0 +1,135 @@
+---
+title: "Tech stack"
+description: "The libraries, tools, and design decisions behind Aman's Place."
+---
+
+## Core framework
+
+| Package | Version | Role |
+|---------|---------|------|
+| `react` | 19 | UI rendering |
+| `react-dom` | 19 | DOM bindings |
+| `typescript` | ~5.9 | Static typing |
+| `vite` | 7 | Dev server and bundler |
+| `@vitejs/plugin-react` | 5 | React fast-refresh and JSX transform |
+
+The project targets ES2022 with bundler-mode module resolution. TypeScript strict mode is enabled, including `noUnusedLocals`, `noUnusedParameters`, and `erasableSyntaxOnly`.
+
+## Routing
+
+**React Router v7** (`react-router-dom`) handles all client-side navigation. The app has three top-level routes:
+
+- `/` — Place (home portfolio)
+- `/photos` — Photos gallery
+- `/art` — Art page
+
+Because routing is entirely client-side, the server must rewrite all paths to `index.html`. See [Deployment](/development/deployment) for how Vercel handles this.
+
+## Styling
+
+| Package | Role |
+|---------|------|
+| `tailwindcss` v4 | Utility-first CSS framework |
+| `@tailwindcss/vite` | Vite plugin — no `tailwind.config.js` needed |
+| `tw-animate-css` | CSS animation utilities for Tailwind |
+| `tailwind-merge` | Merge conflicting Tailwind class names |
+| `clsx` | Conditional class name construction |
+| `class-variance-authority` | Type-safe component variant definitions |
+
+The utility function `cn()` in `src/lib/utils.ts` combines `clsx` and `tailwind-merge`:
+
+```ts src/lib/utils.ts
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+```
+
+## Animation
+
+| Package | Version | Role |
+|---------|---------|------|
+| `framer-motion` | 12 | Layout animations, page transitions, spring physics |
+| `motion` | 12 | Motion One — lightweight animation primitives |
+| `gsap` | 3 | Timeline-based scroll and entrance animations |
+| `@gsap/react` | 2 | React hooks for GSAP (`useGSAP`) |
+
+## Interactive graphics
+
+**Rive** (`@rive-app/react-canvas`) renders the interactive animated cat in the footer. The `.riv` animation file is bundled locally in `src/assets/`.
+
+## UI primitives
+
+| Package | Role |
+|---------|------|
+| `@radix-ui/react-hover-card` | Accessible hover card popover |
+| `@radix-ui/react-slot` | Polymorphic `asChild` composition |
+| `lucide-react` | SVG icon set |
+| `react-icons` | Additional icon packs |
+
+Components follow the **shadcn/ui** conventions (`components.json` is present with the "new-york" style). UI components live in `src/components/ui/` and are referenced via the `@/components/ui` alias.
+
+## Specialized UI components
+
+| Package | Role |
+|---------|------|
+| `embla-carousel-react` | Touch-friendly carousel |
+| `react-slot-counter` | Animated slot-machine digit counter (view counter) |
+| `torph` | `TextMorph` — smooth text morphing transitions |
+| `react-progressive-blur` | Progressive blur effect |
+
+## Data and utilities
+
+| Package | Role |
+|---------|------|
+| `mathjs` | Math expression parsing, used internally |
+| `qss` | Lightweight query-string serialization |
+
+## Code style
+
+ESLint is configured in `eslint.config.js` using the flat config format with the following plugins:
+
+```js eslint.config.js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.browser,
+    },
+  },
+])
+```
+
+Run `npm run lint` to check the entire codebase.
+
+## Path aliases
+
+`@/` maps to `src/` in both Vite and TypeScript:
+
+```ts vite.config.ts
+resolve: {
+  alias: {
+    "@": path.resolve(__dirname, "./src"),
+  },
+},
+```
+
+```json tsconfig.app.json
+"paths": {
+  "@/*": ["./src/*"]
+}
+```
+
+<Tip>
+  shadcn/ui aliases are also configured in `components.json`: `@/components`, `@/components/ui`, `@/lib`, and `@/hooks` all resolve through this same `@/` alias.
+</Tip>

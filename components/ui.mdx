@@ -1,0 +1,302 @@
+---
+title: "UI components"
+description: "Small utility components: ComicText, GradualBlur, LinkPreview, and EmojiPop."
+---
+
+This page covers the small, reusable UI components used across the site.
+
+---
+
+## ComicText
+
+`ComicText` renders animated text in a bold, comic-book style. It uses Framer Motion for an entrance animation and applies a halftone dot pattern, yellow background, and multi-layer drop shadow to produce a pop-art look.
+
+Used in the [Awards](/components/awards) section for the large award numbers.
+
+### Props
+
+```typescript
+type ComicTextProps = {
+  children: string;
+  className?: string;
+  style?: CSSProperties;
+  fontSize?: number;
+};
+```
+
+<ParamField path="children" type="string" required>
+  The text to render. Must be a string — passing a non-string value throws an error.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional CSS classes merged via `cn()`.
+</ParamField>
+
+<ParamField path="style" type="CSSProperties">
+  Inline styles merged on top of the component's default styles.
+</ParamField>
+
+<ParamField path="fontSize" type="number" default="5">
+  Font size in `rem`. Controls text size, padding, and dot-pattern density proportionally.
+</ParamField>
+
+### Styling details
+
+The component renders a `motion.div` with these fixed styles:
+
+- **Font:** `'Bangers', 'Comic Sans MS', 'Impact', sans-serif` at `fontWeight: 1000`
+- **Transform:** `skewX(-10deg)` for an italic-leaning appearance
+- **Background:** `#FACC15` (yellow) with a `radial-gradient` white dot pattern at `12px` intervals
+- **Drop shadows:** `5px 5px 0px #000` and `3px 3px 0px #EF4444`
+- **Text color:** `#000000`
+
+### Entrance animation
+
+The component animates in from `opacity: 0, scale: 0.8, rotate: -2` to `opacity: 1, scale: 1, rotate: 0` using a spring transition:
+
+```typescript
+initial={{ opacity: 0, scale: 0.8, rotate: -2 }}
+animate={{ opacity: 1, scale: 1, rotate: 0 }}
+transition={{
+  duration: 0.6,
+  ease: [0.175, 0.885, 0.32, 1.275],
+  type: 'spring',
+}}
+```
+
+---
+
+## GradualBlur
+
+`GradualBlur` overlays a progressive `backdrop-filter: blur()` effect on any positioned ancestor, fading from transparent to blurred along one edge. It supports animation, hover intensity, responsive sizing, and multiple built-in presets.
+
+Used in `src/main.tsx` as a fixed bottom blur overlay applied to the entire page (hidden on mobile via `hidden sm:block`).
+
+### Props
+
+```typescript
+type GradualBlurProps = {
+  position?: 'top' | 'bottom' | 'left' | 'right';
+  strength?: number;
+  height?: string;
+  divCount?: number;
+  exponential?: boolean;
+  zIndex?: number;
+  animated?: boolean | 'scroll';
+  duration?: string;
+  easing?: string;
+  opacity?: number;
+  curve?: 'linear' | 'bezier' | 'ease-in' | 'ease-out' | 'ease-in-out';
+  responsive?: boolean;
+  target?: 'parent' | 'page';
+  width?: string;
+  mobileHeight?: string;
+  tabletHeight?: string;
+  desktopHeight?: string;
+  mobileWidth?: string;
+  tabletWidth?: string;
+  desktopWidth?: string;
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+  preset?: string;
+  hoverIntensity?: number;
+  onAnimationComplete?: () => void;
+};
+```
+
+<ParamField path="position" type="'top' | 'bottom' | 'left' | 'right'" default='"bottom"'>
+  Which edge the blur effect emanates from.
+</ParamField>
+
+<ParamField path="strength" type="number" default="2">
+  Maximum blur strength in rem.
+</ParamField>
+
+<ParamField path="height" type="string" default='"6rem"'>
+  Height of the blur overlay for vertical positions. Used as width for horizontal positions.
+</ParamField>
+
+<ParamField path="divCount" type="number" default="5">
+  Number of stacked blur divs. More divs produce a smoother gradient.
+</ParamField>
+
+<ParamField path="exponential" type="boolean" default="false">
+  When `true`, uses an exponential blur curve instead of linear.
+</ParamField>
+
+<ParamField path="zIndex" type="number" default="1000">
+  CSS `z-index` for the overlay.
+</ParamField>
+
+<ParamField path="animated" type="boolean | 'scroll'" default="false">
+  When `true`, the blur transitions on mount. When `'scroll'`, it triggers when the element enters the viewport via `IntersectionObserver`.
+</ParamField>
+
+<ParamField path="duration" type="string" default='"0.3s"'>
+  CSS transition duration for animated mode.
+</ParamField>
+
+<ParamField path="easing" type="string" default='"ease-out"'>
+  CSS transition easing for animated mode.
+</ParamField>
+
+<ParamField path="opacity" type="number" default="1">
+  Overall opacity of the blur overlay.
+</ParamField>
+
+<ParamField path="curve" type="'linear' | 'bezier' | 'ease-in' | 'ease-out' | 'ease-in-out'" default='"linear"'>
+  Distribution curve applied to blur values across the divs.
+</ParamField>
+
+<ParamField path="target" type="'parent' | 'page'" default='"parent"'>
+  When `'parent'`, the overlay is `position: absolute`. When `'page'`, it is `position: fixed`.
+</ParamField>
+
+<ParamField path="hoverIntensity" type="number">
+  Multiplier for `strength` when the overlay is hovered. Enables a hover-intensify effect.
+</ParamField>
+
+<ParamField path="preset" type="string">
+  Applies a named preset configuration. Available presets: `top`, `bottom`, `left`, `right`, `subtle`, `intense`, `smooth`, `sharp`, `header`, `footer`, `sidebar`, `page-header`, `page-footer`.
+</ParamField>
+
+<ParamField path="onAnimationComplete" type="() => void">
+  Callback fired when the scroll-triggered animation finishes.
+</ParamField>
+
+### Presets
+
+```typescript
+const PRESETS = {
+  top:          { position: 'top',    height: '6rem' },
+  bottom:       { position: 'bottom', height: '6rem' },
+  left:         { position: 'left',   height: '6rem' },
+  right:        { position: 'right',  height: '6rem' },
+  subtle:       { height: '4rem',  strength: 1,   opacity: 0.8, divCount: 3 },
+  intense:      { height: '10rem', strength: 4,   divCount: 8, exponential: true },
+  smooth:       { height: '8rem',  curve: 'bezier', divCount: 10 },
+  sharp:        { height: '5rem',  curve: 'linear', divCount: 4 },
+  header:       { position: 'top',    height: '8rem', curve: 'ease-out' },
+  footer:       { position: 'bottom', height: '8rem', curve: 'ease-out' },
+  sidebar:      { position: 'left',   height: '6rem', strength: 2.5 },
+  'page-header':{ position: 'top',    height: '10rem', target: 'page', strength: 3 },
+  'page-footer':{ position: 'bottom', height: '10rem', target: 'page', strength: 3 },
+};
+```
+
+---
+
+## LinkPreview
+
+`LinkPreview` wraps a link in a Radix UI `HoverCard`. When the user hovers over the link, an animated preview card appears above it showing a screenshot of the linked URL. It uses the [microlink.io](https://microlink.io) API to fetch the screenshot automatically, or accepts a static image.
+
+Used on the home page to preview links to GitHub and Devpost.
+
+### Props
+
+```typescript
+type LinkPreviewProps = {
+  children: React.ReactNode;
+  url: string;
+  className?: string;
+  width?: number;
+  height?: number;
+  quality?: number;
+  layout?: string;
+} & (
+  | { isStatic: true; imageSrc: string }
+  | { isStatic?: false; imageSrc?: never }
+);
+```
+
+<ParamField path="children" type="React.ReactNode" required>
+  The link content (text, icon, etc.) that triggers the preview on hover.
+</ParamField>
+
+<ParamField path="url" type="string" required>
+  The URL the link points to. Also used to generate the preview screenshot unless `isStatic` is `true`.
+</ParamField>
+
+<ParamField path="className" type="string">
+  Additional classes applied to the `HoverCardTrigger` anchor element.
+</ParamField>
+
+<ParamField path="width" type="number" default="200">
+  Width of the preview image in pixels.
+</ParamField>
+
+<ParamField path="height" type="number" default="125">
+  Height of the preview image in pixels.
+</ParamField>
+
+<ParamField path="isStatic" type="boolean" default="false">
+  When `true`, uses `imageSrc` directly instead of fetching from the microlink API.
+</ParamField>
+
+<ParamField path="imageSrc" type="string">
+  Required when `isStatic` is `true`. The URL or path of the static preview image.
+</ParamField>
+
+### Animation
+
+The preview card animates in with Framer Motion:
+
+```typescript
+initial: { opacity: 0, y: 20, scale: 0.6 }
+animate: { opacity: 1, y: 0, scale: 1 }  // spring: stiffness 260, damping 20
+exit:    { opacity: 0, y: 20, scale: 0.6 }
+```
+
+The card also tracks horizontal mouse position and applies a subtle `translateX` spring offset (`stiffness: 100, damping: 15`) to follow the cursor.
+
+---
+
+## EmojiPop
+
+`EmojiPop` is an inline text wrapper that bursts a shower of emojis from the cursor position when the user hovers over it. The emojis animate outward and downward before fading out. Used on the Art page.
+
+### Props
+
+```typescript
+interface EmojiPopProps {
+  emoji: string;
+  count?: number;
+  children: React.ReactNode;
+}
+```
+
+<ParamField path="emoji" type="string" required>
+  The emoji character to burst on hover (e.g. `"🎨"`).
+</ParamField>
+
+<ParamField path="count" type="number" default="8">
+  Number of emoji particles to spawn per hover event.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  The inline content (typically text) that triggers the pop on hover.
+</ParamField>
+
+### Behavior
+
+On `mouseEnter`, the component:
+
+1. Throttles to one burst per **500ms** to prevent flooding on rapid re-hovers.
+2. Measures the cursor's position relative to the element.
+3. Creates `count` absolutely positioned `<span>` elements at the cursor position, each with a random font size between `16px` and `32px`.
+4. Animates each span using the Web Animations API along a random trajectory: random horizontal drift (`±60px`), downward fall (`150–350px`), and rotation (`±180°`).
+5. Removes each span from the DOM when its animation completes.
+
+```typescript
+el.animate(
+  [
+    { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * 0.3}px, ${fallDistance * 0.2}px) rotate(${rotation * 0.3}deg) scale(1)`, opacity: 1, offset: 0.2 },
+    { transform: `translate(${dx}px, ${fallDistance}px) rotate(${rotation}deg) scale(0.8)`, opacity: 0 },
+  ],
+  { duration: 800 + Math.random() * 400, easing: 'cubic-bezier(0.55, 0, 0.67, 0.81)' }
+).onfinish = () => el.remove();
+```
+
+The wrapper `<span>` has `position: relative` so the spawned emoji spans are positioned correctly within the element's bounds.

@@ -1,0 +1,111 @@
+---
+title: "Home page"
+description: "The main portfolio page at `/` featuring bio, experience, projects, research, and awards."
+---
+
+The home page lives at `/` and is composed of six sections rendered in sequence: **Header**, **Experience** (Teams), **Work**, **Research**, **Awards**, and **Footer**. The page background color is `#a3b065`.
+
+<Steps>
+  <Step title="Header">
+    The `Header` component opens the page with a short bio and a row of social icon links.
+
+    **Bio text:**
+    > "Hi, I'm Aman! Idk what I specifically do yet but I like making cool things. This page is my canvas, and I've painted it how I like! Check it out!"
+
+    **Social links:**
+
+    | Platform | URL |
+    |----------|-----|
+    | LinkedIn | https://www.linkedin.com/in/aman-anwar-/ |
+    | GitHub | https://github.com/notcolumbus |
+    | Devpost | https://devpost.com/aman-anwar18oct |
+    | YouTube | https://www.youtube.com/@amananwar7421 |
+    | X | https://x.com/Not_Columbus |
+    | Instagram | https://www.instagram.com/notorious.columbus/ |
+
+    To the right of the social icons, two document links appear: **Resume** and **CV**, both hosted on ImageKit CDN.
+  </Step>
+
+  <Step title="Experience (Teams)">
+    The `Experience` component renders job cards in a responsive grid (3 columns on desktop). On mobile, only the first three cards are shown with a "Show More" toggle that reveals the remaining two.
+
+    | Company | Role | Duration |
+    |---------|------|----------|
+    | Knot API | Incoming Developer Intern | May 2026 – Aug 2026 |
+    | Idopt Lab | Research Intern | Jan 2026 – May 2026 |
+    | VTHacks | Tech Lead | Jan 2026 – Present |
+    | Loopy Audio | Research Team Lead | Aug 2025 – Present |
+    | Lumiq | AI Developer Intern | May 2025 – Aug 2025 |
+
+    <Note>
+      On screens narrower than 768px, the Loopy Audio and Lumiq cards are hidden by default behind the "Show More" toggle.
+    </Note>
+  </Step>
+
+  <Step title="Work">
+    The `CardContainer` component renders three project cards in a responsive grid (1 column on mobile, 2 on small screens, 3 on large). Each card is expandable on click.
+
+    <CardGroup cols={3}>
+      <Card
+        title="Piggy Bank"
+        icon="piggy-bank"
+        href="https://devpost.com/software/tbd-9clz1k"
+      >
+        **Real-Time Spending Coach.** Solves the invisible spending problem by learning recurring habits from item-level transactions, predicting likely repeat purchases, and sending timely nudges before spending happens. Built with Knot, Snowflake, Gemini, and OpenAI.
+      </Card>
+      <Card
+        title="Atlas"
+        icon="map"
+        href="https://devpost.com/software/atlas-4kd1lf"
+      >
+        **2nd Place @ Marriott Codefest 2025.** An all-in-one travel planning platform built as a visual canvas instead of a rigid checklist. Frontend: Vite + React. Backend: Flask + MongoDB Atlas. AI: Gemini and Google Places.
+      </Card>
+      <Card
+        title="AmbisonicsPy"
+        icon="waveform"
+        href="https://docs.amans.place/ambisonicpy/introduction"
+      >
+        **Python Spatial Audio Framework.** A lightweight Python library for generating 3D sound scenes with `Speaker` and `SoundStage` primitives. Supports time-based movement, binaural output, and raw ambisonic exports.
+      </Card>
+    </CardGroup>
+
+    Below the project grid, a text line links to [github.com/notcolumbus](https://github.com/notcolumbus) and [devpost.com/aman-anwar18oct](https://devpost.com/aman-anwar18oct) for additional work using animated `LinkPreview` components.
+  </Step>
+
+  <Step title="Research">
+    The `Research` component renders two side-by-side full-bleed cards with a background image or video, gradient overlay, title, heading, and description.
+
+    **NASA RAM**
+    - Heading: "Advancing Regional Air Mobility in Appalachia"
+    - Description: A regional-scale modeling framework to evaluate how hybrid-electric STOL aircraft can close rural mobility gaps through Regional Air Mobility.
+    - Background: NASA RAM hero image
+
+    **Loopy Audio**
+    - Heading: "Automation Of Generation Of Spatial Audio"
+    - Description: A new framework that automates music spatialization using contextual and structural cues embedded within a song's envelopes.
+    - Background: Looping `.webm` video (muted, autoplay)
+  </Step>
+
+  <Step title="Awards">
+    The `Dubs` component renders four achievement cards in a 2-column grid. Each card shows a full-bleed photo with a gradient overlay and a large comic-styled number above a bold label.
+
+    | Number | Achievement |
+    |--------|------------|
+    | 3 | Awards at Hack Princeton |
+    | $1000 | SEAD Research Grant |
+    | 1st | Fall Data Competition |
+    | 2nd | Marriott Codefest 2025 |
+  </Step>
+
+  <Step title="Footer">
+    The `Footer` component sits at the bottom of the page and contains two elements:
+
+    1. **Rive animation** — a 256×256px (320×320px on small screens) animated cat rendered via `@rive-app/react-canvas` using state machine `"State Machine 1"`. The source file is `cat.riv`.
+
+    2. **Live view counter** — fetches from `https://abacus.jasoncameron.dev/hit/amananwar/key` on mount. The raw count is offset by −200 before display. The number animates in using `react-slot-counter`.
+
+    <Info>
+      The view counter increments on every page load because the Abacus endpoint is a hit counter (GET request triggers a count).
+    </Info>
+  </Step>
+</Steps>

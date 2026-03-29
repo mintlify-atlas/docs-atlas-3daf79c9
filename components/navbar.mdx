@@ -1,0 +1,132 @@
+---
+title: "Navbar"
+description: The site-wide navigation component with animated TextMorph and per-page routing.
+---
+
+The `Navbar` component provides site-wide navigation for Aman's Place. It renders differently on desktop and mobile, uses animated text morphing via the `torph` package, and applies a shimmer entrance animation on initial page load.
+
+## Route configuration
+
+The `pages` export defines the three routes available in the site. Each entry drives the navbar's label, background color, and heading style for that route.
+
+```typescript
+export const pages = [
+  { path: '/', title: "Aman's Place", label: "Place", bg: '#a3b065', headingClass: 'offwhite' },
+  { path: '/photos', title: "Aman's Photos", label: "Photos", bg: '#fcecc9', headingClass: 'text-black' },
+  { path: '/art', title: "Aman's Art", label: "Art", bg: '#e7c8dd', headingClass: 'text-[#112A46]' },
+];
+```
+
+Each page object has the following fields:
+
+<ParamField path="path" type="string" required>
+  The React Router route path (e.g. `/`, `/photos`, `/art`).
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  Full page title (e.g. `"Aman's Photos"`). Defined alongside the route config for reference; the browser tab title is set separately in `index.html`.
+</ParamField>
+
+<ParamField path="label" type="string" required>
+  Short label displayed in the navbar (e.g. `"Place"`, `"Photos"`, `"Art"`).
+</ParamField>
+
+<ParamField path="bg" type="string" required>
+  Background color hex for the page.
+</ParamField>
+
+<ParamField path="headingClass" type="string" required>
+  Tailwind class applied to headings on that page (controls text color).
+</ParamField>
+
+## Hooks
+
+The navbar uses two React Router hooks:
+
+- **`useLocation`** — determines which page is currently active by matching `location.pathname` against the `pages` array.
+- **`useNavigate`** — used in the mobile dropdown to programmatically navigate when the user selects a page.
+
+## Desktop layout
+
+On large screens (`lg` and above), the navbar renders as a sticky vertical flex column in an `<aside>`. It shows the current page's label as a large heading and lists the other pages as links below it.
+
+**Hover expansion:** When the user hovers over the nav links area, all three page links expand to full size and the title animates to `"Aman's ?"`. The `hovering` state controls this:
+
+```tsx
+const linksToShow = hovering ? [currentPage, ...otherPages] : otherPages;
+```
+
+When not hovering, only the non-active pages are shown as smaller links (`text-3xl md:text-4xl`). When hovering, all three pages appear at `text-5xl md:text-7xl` with the active page at full opacity and others at 80%.
+
+**TextMorph animation:** The `<TextMorph>` component from the `torph` package animates between text values when they change — for example, morphing the label when hovering changes `"Aman's"` to `"Aman's ?"`.
+
+```tsx
+<TextMorph as="span" className={hc}>
+  {hovering ? "Aman's ?" : "Aman's"}
+</TextMorph>
+```
+
+## Mobile layout
+
+On screens smaller than `lg`, the navbar renders as a horizontal inline bar. The current page label is shown as a button with a dotted underline and a dropdown chevron (`▾`). Clicking the button opens a full-screen overlay.
+
+The overlay:
+- Uses `backdrop-blur-xl` and `bg-black/20` for a frosted glass effect
+- Splits into two halves: the top half shows `"Aman's ?"` centered, and the bottom half shows all three page links as large buttons
+- Clicking anywhere on the overlay (or selecting a page) closes it
+
+```tsx
+{open && (
+  <div className="fixed inset-0 z-50 backdrop-blur-xl bg-black/20 flex flex-col"
+       onClick={() => setOpen(false)}>
+    <div className="flex-1 flex items-center justify-center">
+      <span className={`${hc} text-5xl`}>Aman's ?</span>
+    </div>
+    <div className="flex-1 flex flex-col items-center justify-center gap-6">
+      {pages.map(page => (
+        <button key={page.path} onClick={() => { setOpen(false); navigate(page.path); }}
+          className={`${hc} text-4xl transition-opacity duration-200 ...`}>
+          {page.label}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+```
+
+The dropdown also closes automatically on route change via:
+
+```tsx
+useEffect(() => { setOpen(false); }, [location.pathname]);
+```
+
+## Shimmer entrance animation
+
+On initial mount, each character of the nav labels plays a staggered `nav-elastic` CSS keyframe animation. The shimmer state machine has three states: `idle` → `playing` → `done`.
+
+- After **500ms**, `shimmer` transitions to `'playing'` and the animation begins.
+- After **2000ms**, `shimmer` transitions to `'done'` and the animation styles are removed.
+
+Each character gets an incrementally larger delay — **0.04 seconds per character** — creating a wave effect across the labels:
+
+```tsx
+{page.label.split('').map((char, i) => {
+  const delay = charIndex * 0.04;
+  charIndex++;
+  return (
+    <span
+      key={i}
+      className="inline-block"
+      style={shimmer === 'playing' ? {
+        animation: `nav-elastic 0.5s cubic-bezier(0.25, 1.5, 0.5, 1) ${delay}s both`,
+      } : undefined}
+    >
+      {char}
+    </span>
+  );
+})}
+```
+
+<Note>
+  The `charIndex` counter is shared across all links rendered in the loop, so the delay offsets accumulate continuously rather than resetting per link.
+</Note>

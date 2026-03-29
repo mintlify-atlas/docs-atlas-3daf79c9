@@ -1,0 +1,87 @@
+---
+title: "Awards (Dubs)"
+description: The awards grid component showcasing hackathon wins and recognitions.
+---
+
+The `Dubs` component (named after "W's" — wins) renders a 2-column grid of award cards on desktop and a 1-column stack on mobile. Each card shows a photo background, a gradient overlay, a large comic-style award number, and a bold award title.
+
+## Design
+
+Each card is a relatively positioned container with a fixed aspect ratio:
+
+- `aspect-[3/4]` on mobile (portrait)
+- `sm:aspect-video` on small screens (16:9)
+- `md:aspect-[4/3]` on desktop (landscape)
+
+The layers from bottom to top are:
+
+1. **Photo** — `absolute inset-0 w-full h-full object-cover`
+2. **Gradient overlay** — `bg-gradient-to-t from-black/60 to-transparent z-10`
+3. **Award number** — rendered with `<ComicText>` (see [UI components](/components/ui))
+4. **Award title** — bold `text-[#fcecc9]` text at `text-xl sm:text-2xl`
+
+```tsx
+<div className="relative overflow-hidden aspect-[3/4] sm:aspect-video md:aspect-[4/3]">
+  <img src={card.img} alt={card.title} className="absolute inset-0 w-full h-full object-cover" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
+  <div className="absolute bottom-0 left-0 p-4 z-20 flex flex-col gap-1 items-start">
+    <ComicText fontSize={card.fontSize} className="text-left ...">{card.number}</ComicText>
+    <h1 className="text-xl sm:text-2xl text-[#fcecc9] font-bold drop-shadow-lg">{card.title}</h1>
+  </div>
+</div>
+```
+
+## Awards
+
+<CardGroup cols={2}>
+  <Card title="3 Awards at Hack Princeton" icon="trophy">
+    **Number displayed:** `3`
+
+    **ComicText fontSize:** `2` (rem)
+
+    **Photo:** Hacker photo from ImageKit
+  </Card>
+  <Card title="$1000 SEAD Research Grant" icon="graduation-cap">
+    **Number displayed:** `$1000`
+
+    **ComicText fontSize:** `1.5` (rem)
+
+    **Photo:** Loopy Audio photo from ImageKit
+  </Card>
+  <Card title="1st Fall Data Competition" icon="chart-bar">
+    **Number displayed:** `1st`
+
+    **ComicText fontSize:** `2` (rem)
+
+    **Photo:** LinkedIn post image from ImageKit
+  </Card>
+  <Card title="2nd Marriott Codefest 2025" icon="building">
+    **Number displayed:** `2nd`
+
+    **ComicText fontSize:** `2` (rem)
+
+    **Photo:** Event photo from ImageKit
+  </Card>
+</CardGroup>
+
+## Grid layout
+
+The component uses a CSS grid that is 1 column on mobile and 2 columns at `md` and above:
+
+```tsx
+<div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full ...">
+  {cardData.map((card, idx) => ( ... ))}
+</div>
+```
+
+## ComicText usage
+
+The award number is rendered using the `ComicText` component. The `fontSize` prop scales the text — larger values for single characters (`"3"`, `"1st"`, `"2nd"`) and smaller for the dollar amount (`"$1000"`):
+
+```tsx
+<ComicText fontSize={card.fontSize} className="text-left ...">
+  {card.number}
+</ComicText>
+```
+
+See the [UI components](/components/ui) page for the full `ComicText` API.

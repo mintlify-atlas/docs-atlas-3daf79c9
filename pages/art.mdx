@@ -1,0 +1,46 @@
+---
+title: "Art page"
+description: "The creative art showcase at `/art`, currently featuring a coming-soon zine display."
+---
+
+The art page lives at `/art` and is the creative showcase section of the site. The page background color is `#e7c8dd`.
+
+## Opening quote
+
+At the top of the page, an `EmojiPop` component wraps the word "rock" inside the following line:
+
+> "What's the Earth without art? Just a rock."
+
+When you hover over the word "rock", up to 8 🪨 emoji particles burst outward from the cursor position, animate downward with randomized drift and rotation, and fade out over ~800–1200ms. The interaction is throttled to once every 500ms.
+
+<Tip>
+  `EmojiPop` is a general-purpose component — any word or phrase can be wrapped with any emoji. See [EmojiPop](/components/ui) for the full API.
+</Tip>
+
+## Zine teaser
+
+Below the quote, a text line announces:
+
+> "Working on my first Zine will share soon!!!!!!!!"
+
+## 3D shelf display
+
+A CSS 3D perspective shelf sits below the teaser text (`margin-top: 240px`) and displays a postcard for the upcoming zine.
+
+**Perspective container:** `perspective: 800px`
+
+**Shelf plank:** A `50px`-tall `div` with a warm wood gradient (`#d4b896` → `#c4a882`) rotated `rotateX(40deg)` from its bottom edge, creating a foreshortened plank effect. A thin darker strip (`#c4a882` → `#b89b72`) below it forms the shelf front face, followed by a radial shadow ellipse underneath.
+
+**Postcard:** Positioned absolutely at `bottom: 50%` with `z-index: 10`, the card is `320×224px` with:
+- Background: `#f5f0e8` (aged paper)
+- Rounded corners and a subtle border (`#e0d8cc`)
+- A yellow-brown (`yellow-600`) centered panel displaying **"the story of cheese"** in large bold text
+- A small uppercase label at the bottom: **"Coming Soon"** in muted `#8a7e6b`
+
+<Note>
+  The zine is not yet released. The shelf display is a placeholder while the work is in progress.
+</Note>
+
+## Component reference
+
+For the `EmojiPop` interactive text component, see [UI components](/components/ui).
